@@ -2,6 +2,7 @@ package com.pasang.file;
 
 import java.io.*;
 import java.nio.file.*;
+import java.util.Arrays;
 import java.util.zip.*;
 
 public class InstallerTest {
@@ -31,6 +32,9 @@ public class InstallerTest {
         rejects(text("x"), root, "..", "a", false);
         rejects(text("x"), root, "app", "../../a", false);
         rejects(text("bukan zip"), root, "app", "m.zip", true);
+        assert Arrays.equals(Installer.folders(root, ""), new String[]{"app"});
+        assert Arrays.equals(Installer.folders(root, "app"), new String[]{"files", "x"});
+        try { Installer.folders(root, ".."); throw new AssertionError("harus ditolak"); } catch (IOException ok) {}
         System.out.println("SEMUA TES LULUS");
     }
 }

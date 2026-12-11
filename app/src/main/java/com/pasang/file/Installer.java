@@ -1,6 +1,7 @@
 package com.pasang.file;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.zip.*;
 
 final class Installer {
@@ -20,6 +21,15 @@ final class Installer {
         }
         if (count == 0) throw new IOException("ZIP kosong atau bukan ZIP");
         return count;
+    }
+
+    static String[] folders(File root, String sub) throws IOException {
+        File[] found = (sub.isEmpty() ? root : child(root, sub)).listFiles(File::isDirectory);
+        if (found == null) throw new IOException("Folder tidak bisa dibuka: " + sub);
+        String[] names = new String[found.length];
+        for (int i = 0; i < found.length; i++) names[i] = found[i].getName();
+        Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
+        return names;
     }
 
     // Tolak "../" agar tidak ada file yang keluar dari folder tujuan

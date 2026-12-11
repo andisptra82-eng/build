@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'com.pasang.file'
     compileSdk 35
-    defaultConfig { applicationId 'com.pasang.file'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+    defaultConfig { applicationId 'com.pasang.file'; minSdk 24; targetSdk 34; versionCode 2; versionName '1.1' }
     buildFeatures { aidl true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

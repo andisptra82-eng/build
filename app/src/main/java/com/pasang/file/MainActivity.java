@@ -1,6 +1,7 @@
 package com.pasang.file;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -42,13 +43,17 @@ public class MainActivity extends Activity {
         status.setText("Menunggu Shizuku. Pastikan Shizuku sudah berjalan.");
         Button pick = new Button(this);
         pick.setText("1. Pilih file / ZIP");
+        Button browse = new Button(this);
+        browse.setText("2. Pilih folder");
+        browse.setOnClickListener(v -> browse(""));
         folder = new EditText(this);
-        folder.setHint("2. Folder di Android/data, mis. com.contoh.app/files");
+        folder.setHint("Folder di Android/data");
         unzip = new CheckBox(this);
         unzip.setText("Ekstrak ZIP");
         Button go = new Button(this);
         go.setText("3. Pasang");
         box.addView(pick);
+        box.addView(browse);
         box.addView(folder);
         box.addView(unzip);
         box.addView(go);
@@ -63,7 +68,7 @@ public class MainActivity extends Activity {
         go.setOnClickListener(v -> install());
 
         args = new Shizuku.UserServiceArgs(new ComponentName(getPackageName(), FileService.class.getName()))
-                .daemon(false).processNameSuffix("file").version(1);
+                .daemon(false).processNameSuffix("file").version(2);
         Shizuku.addRequestPermissionResultListener(onPermission);
         Shizuku.addBinderReceivedListenerSticky(onBinder);
     }
@@ -82,6 +87,29 @@ public class MainActivity extends Activity {
             name = c != null && c.moveToFirst() ? c.getString(0) : uri.getLastPathSegment();
         }
         status.setText("Dipilih: " + name);
+    }
+
+    private void browse(String path) {
+        String[] names = null;
+        try {
+            if (service != null) names = service.folders(path);
+        } catch (RemoteException e) {
+            // names tetap null, pesan di bawah
+        }
+        if (names == null) {
+            status.setText("Folder tidak bisa dibuka. Pastikan Shizuku siap.");
+            return;
+        }
+        String[] items = names;
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle("Android/data/" + path)
+                .setItems(items, (d, i) -> browse(path.isEmpty() ? items[i] : path + "/" + items[i]))
+                .setNegativeButton("Batal", null);
+        if (!path.isEmpty()) {
+            dialog.setPositiveButton("Pakai folder ini", (d, i) -> folder.setText(path));
+            dialog.setNeutralButton("Kembali", (d, i) -> browse(path.substring(0, Math.max(0, path.lastIndexOf('/')))));
+        }
+        dialog.show();
     }
 
     private void install() {
